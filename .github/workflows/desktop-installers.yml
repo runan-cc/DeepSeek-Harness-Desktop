@@ -36,6 +36,8 @@ jobs:
             label: linux
           - os: macos-latest
             label: macos
+          - os: macos-13
+            label: macos-x64
 
     steps:
       - name: Checkout
