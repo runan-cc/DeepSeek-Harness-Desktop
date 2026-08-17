@@ -34,10 +34,11 @@ jobs:
         include:
           - os: ubuntu-latest
             label: linux
+          # Intel (x64) macOS: GitHub retired the hosted Intel Mac runners
+          # (macos-13), so only Apple Silicon (arm64) is built here. Add a
+          # self-hosted Intel runner and a `- os: macos-13` entry to restore it.
           - os: macos-latest
             label: macos
-          - os: macos-13
-            label: macos-x64
 
     steps:
       - name: Checkout
