@@ -1,0 +1,148 @@
+name: Desktop installers (macOS / Ubuntu)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        type: string
+        required: false
+        default: '0.1.0'
+        description: Version to package/upload (must match an existing v* release tag)
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  VERSION: ${{ inputs.version || '0.1.0' }}
+  APP_NAME: deepseek-harness-desktop
+  DSH_NPM_VERSION: 0.1.0-rc.6
+
+jobs:
+  build:
+    name: Build ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            label: linux
+          - os: macos-latest
+            label: macos
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Assemble app bundle
+        run: |
+          set -euxo pipefail
+          ROOT="$PWD"
+          STAGE="$ROOT/staging"
+          APP="$STAGE/app"
+          mkdir -p "$APP" "$STAGE/runtime" "$STAGE/bin"
+
+          cat > "$APP/package.json" <<JSON
+          {
+            "name": "deepseek-harness-desktop",
+            "version": "$VERSION",
+            "private": true,
+            "dependencies": {
+              "@deepseek-ai/dsh": "$DSH_NPM_VERSION"
+            }
+          }
+          JSON
+
+          npm install --prefix "$APP" --no-audit --no-fund --package-lock=false --include=optional
+          node "$APP/node_modules/@deepseek-ai/dsh/lib/bin.js" --version
+
+          cp "$(command -v node)" "$STAGE/runtime/node"
+          chmod +x "$STAGE/runtime/node"
+
+          cp "$ROOT/packaging/bin/start.sh" "$STAGE/bin/start.sh"
+          cp "$ROOT/packaging/bin/stop.sh" "$STAGE/bin/stop.sh"
+          cp "$ROOT/packaging/bin/install.sh" "$STAGE/bin/install.sh"
+          chmod +x "$STAGE/bin/"*.sh
+
+      - name: Resolve platform arch
+        id: plat
+        run: |
+          set -euo pipefail
+          ARCH="$(uname -m)"
+          case "$ARCH" in
+            x86_64|amd64) ARCH="x64" ;;
+            arm64|aarch64) ARCH="arm64" ;;
+          esac
+          if [ "$RUNNER_OS" = "macOS" ]; then OS="macos"; else OS="linux"; fi
+          echo "os=$OS" >> "$GITHUB_OUTPUT"
+          echo "arch=$ARCH" >> "$GITHUB_OUTPUT"
+
+      - name: Package tarball
+        run: |
+          set -euxo pipefail
+          OS="${{ steps.plat.outputs.os }}"
+          ARCH="${{ steps.plat.outputs.arch }}"
+          PKG="DeepSeek-Harness-Desktop-$VERSION-$OS-$ARCH"
+          mkdir -p "dist/$PKG"
+          cp -R staging/app staging/runtime staging/bin "dist/$PKG/"
+          tar -czf "dist/$PKG.tar.gz" -C dist "$PKG"
+          echo "PKG=$PKG" >> "$GITHUB_ENV"
+          echo "ASSET_TARBALL=$PWD/dist/$PKG.tar.gz" >> "$GITHUB_ENV"
+
+      - name: Build Debian package
+        if: runner.os == 'Linux'
+        run: |
+          set -euxo pipefail
+          STAGE="$PWD/staging-deb"
+          mkdir -p "$STAGE/DEBIAN" "$STAGE/opt/$APP_NAME" "$STAGE/usr/bin"
+          cp -R staging/app staging/runtime staging/bin "$STAGE/opt/$APP_NAME/"
+          SIZE="$(du -sk "$STAGE/opt/$APP_NAME" | cut -f1)"
+          cat > "$STAGE/DEBIAN/control" <<CONTROL
+          Package: $APP_NAME
+          Version: $VERSION
+          Section: devel
+          Priority: optional
+          Architecture: amd64
+          Maintainer: runan-cc <runan-cc@users.noreply.github.com>
+          Installed-Size: $SIZE
+          Description: DeepSeek Harness desktop edition
+           Windows/macOS/Linux desktop distribution of the open-source DeepSeek Harness agent framework.
+          Homepage: https://github.com/runan-cc/DeepSeek-Harness-Desktop
+          CONTROL
+          ln -s /opt/$APP_NAME/bin/start.sh "$STAGE/usr/bin/$APP_NAME"
+          ln -s /opt/$APP_NAME/bin/stop.sh "$STAGE/usr/bin/stop-$APP_NAME"
+          dpkg-deb --root-owner-group --build "$STAGE" "dist/$PKG.deb"
+          echo "ASSET_DEB=$PWD/dist/$PKG.deb" >> "$GITHUB_ENV"
+
+      - name: Build DMG
+        if: runner.os == 'macOS'
+        run: |
+          set -euxo pipefail
+          DMG_STAGE="$PWD/dmg-staging"
+          mkdir -p "$DMG_STAGE/DeepSeek Harness 桌面版"
+          cp -R staging/app staging/runtime staging/bin "$DMG_STAGE/DeepSeek Harness 桌面版/"
+          ln -s /Applications "$DMG_STAGE/Applications" || true
+          hdiutil create -volname "DeepSeek Harness 桌面版" -srcfolder "$DMG_STAGE" -ov -format UDZO "dist/$PKG.dmg"
+          echo "ASSET_DMG=$PWD/dist/$PKG.dmg" >> "$GITHUB_ENV"
+
+      - name: Upload to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euxo pipefail
+          ASSETS=("$ASSET_TARBALL")
+          [ -n "${ASSET_DEB:-}" ] && ASSETS+=("$ASSET_DEB")
+          [ -n "${ASSET_DMG:-}" ] && ASSETS+=("$ASSET_DMG")
+          gh release upload "v$VERSION" "${ASSETS[@]}" --repo "$GITHUB_REPOSITORY" --clobber
