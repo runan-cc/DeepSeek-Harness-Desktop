@@ -1,18 +1,22 @@
-# DeepSeek Harness
+# DeepSeek Harness 桌面版
 
 English | [中文](README.zh.md)
 
-DeepSeek Harness (`dsh`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).
+**DeepSeek Harness 桌面版** is the Windows desktop distribution of the open-source [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (`dsh`) agent framework, packaged with a one-click installer.
 
-It uses an architecture where **everything is a plugin**, and is powered by [Cordis](https://github.com/cordiverse/cordis), whose design is described in [_A Programming Paradigm for Spatiotemporal Composability_](https://github.com/cordiverse/paper).
+It is built on an architecture where **everything is a plugin**, powered by [Cordis](https://github.com/cordiverse/cordis).
 
-## Developer preview
+## Download
 
-DeepSeek Harness is currently in _developer preview_ and is iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+Get the latest Windows installer from [Releases](https://github.com/runan-cc/DeepSeek-Harness-Desktop/releases).
 
 ## Run
 
-### Run from `npm`
+### Windows installer
+
+Download `DeepSeek-Harness-桌面版-0.1.0-rc.5.exe` from Releases and run it. After installation, start and stop the Web UI with `bin/start.ps1` and `bin/stop.ps1`.
+
+### From `npm`
 
 Install `Node.js`, then run:
 
@@ -20,38 +24,26 @@ Install `Node.js`, then run:
 npx @deepseek-ai/dsh web
 ```
 
-The command starts the Web UI, served at `http://127.0.0.1:3080` by default. See [Web UI guide](docs/user/guide/index.md).
+This starts the Web UI at `http://127.0.0.1:3080` by default. See the [Web UI guide](docs/user/guide/index.md).
 
-### Run from source
-
-To run from a repository checkout:
+### From source
 
 ```sh
-git clone https://github.com/deepseek-ai/deepseek-harness.git
-cd deepseek-harness
+git clone https://github.com/runan-cc/DeepSeek-Harness-Desktop.git
+cd DeepSeek-Harness-Desktop
 pnpm install
 pnpm run build
 pnpm dsh web
 ```
 
-## Community and support
+## Development
 
-- Feel free to submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).
-- Add the [`dsh-plugin`](https://github.com/topics/dsh-plugin) topic to your plugin repository for discoverability.
-- Join <a href="https://discord.gg/Ycq5dCaS4">DeepSeek Harness Discord community</a>.
+Start with the [development guide](docs/development.md) and the [architecture documentation](docs/architecture.md). For agents, follow [AGENTS.md](AGENTS.md).
 
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Development
-
-Start with the [development guide](docs/development.md) and [architecture documentation](docs/architecture.md).
-
-For agents, follow [AGENTS.md](AGENTS.md).
-
 ## License
 
-[MIT](LICENSE)
-
-Third-party dependencies and their licenses are disclosed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE). Based on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) by DeepSeek AI. Third-party notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
