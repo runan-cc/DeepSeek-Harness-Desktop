@@ -14,7 +14,7 @@ Windows 安装包请到 [Releases](https://github.com/runan-cc/DeepSeek-Harness-
 
 ### Windows 安装包
 
-从 Releases 下载 `DeepSeek-Harness-桌面版-0.1.0-rc.5.exe` 并运行。安装后使用 `bin/start.ps1` / `bin/stop.ps1` 启动与停止 Web UI。
+从 Releases 下载 `DeepSeek-Harness-Desktop-0.1.0-rc.5.exe` 并运行。安装后使用 `bin/start.ps1` / `bin/stop.ps1` 启动与停止 Web UI。
 
 ### 通过 `npm` 运行
 
