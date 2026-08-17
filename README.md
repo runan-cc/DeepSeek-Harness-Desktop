@@ -14,7 +14,7 @@ Get the latest Windows installer from [Releases](https://github.com/runan-cc/Dee
 
 ### Windows installer
 
-Download `DeepSeek-Harness-Desktop-0.1.0-rc.5.exe` from Releases and run it. After installation, start and stop the Web UI with `bin/start.ps1` and `bin/stop.ps1`.
+Download `DeepSeek-Harness-Desktop-0.1.0.exe` from Releases and run it. After installation, start and stop the Web UI with `bin/start.ps1` and `bin/stop.ps1`.
 
 ### From `npm`
 
