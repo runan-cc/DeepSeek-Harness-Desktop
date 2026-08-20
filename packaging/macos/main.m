@@ -102,6 +102,17 @@ static void logMsg(NSString *msg) {
     logMsg(@"navigation finished");
 }
 
+// Never hand new-window / target=_blank requests to the system browser:
+// load them in the same view instead.
+- (WKWebView *)webView:(WKWebView *)webView createWebViewWithConfiguration:(WKWebViewConfiguration *)configuration
+   forNavigationAction:(WKNavigationAction *)navigationAction windowFeatures:(WKWindowFeatures *)windowFeatures {
+    if (navigationAction.targetFrame == nil) {
+        logMsg([NSString stringWithFormat:@"in-app open: %@", navigationAction.request.URL.absoluteString]);
+        [webView loadRequest:navigationAction.request];
+    }
+    return nil;
+}
+
 - (void)applicationWillTerminate:(NSNotification *)note {
     NSString *res = [[NSBundle mainBundle] resourcePath];
     NSString *stop = [res stringByAppendingPathComponent:@"deepseek-harness-desktop/bin/stop.sh"];
