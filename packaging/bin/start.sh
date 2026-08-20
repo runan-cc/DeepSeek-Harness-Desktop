@@ -25,6 +25,8 @@ STDERR="$RUN_DIR/dsh-web.stderr.log"
 mkdir -p "$RUN_DIR"
 
 open_url() {
+  # Skip opening the browser when launched by the native app.
+  [ -n "${DSH_NO_BROWSER:-}" ] && return 0
   local url="$1"
   if command -v xdg-open >/dev/null 2>&1; then
     (xdg-open "$url" >/dev/null 2>&1 || true)
