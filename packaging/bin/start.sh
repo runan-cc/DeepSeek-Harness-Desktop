@@ -3,7 +3,14 @@
 # Mirrors the Windows start.ps1 logic for macOS / Linux.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# Resolve this script's real path (handle symlinked /usr/local/bin entry)
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" >/dev/null 2>&1 && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ $SOURCE != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+ROOT="$(cd -P "$(dirname "$SOURCE")/.." >/dev/null 2>&1 && pwd)"
 APP="$ROOT/app"
 NODE="$ROOT/runtime/node"
 DSH="$APP/node_modules/@deepseek-ai/dsh/lib/bin.js"
