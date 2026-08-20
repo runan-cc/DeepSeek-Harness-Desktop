@@ -30,19 +30,16 @@ static void logMsg(NSString *msg) {
 
 - (void)startServer {
     NSString *res = [[NSBundle mainBundle] resourcePath];
-    NSString *start = [res stringByAppendingPathComponent:@"deepseek-harness-desktop/bin/start.sh"];
+    NSString *start = [res stringByAppendingPathComponent:@"deepseek-harness-desktop/bin/start-headless.sh"];
     // Fresh start: drop stale url/pid files so we never load an old port.
     [[NSFileManager defaultManager] removeItemAtPath:[runDir() stringByAppendingPathComponent:@"dsh-web.url"] error:nil];
     [[NSFileManager defaultManager] removeItemAtPath:[runDir() stringByAppendingPathComponent:@"dsh-web.pid"] error:nil];
     NSTask *task = [[NSTask alloc] init];
     task.executableURL = [NSURL fileURLWithPath:@"/bin/bash"];
     task.arguments = @[start];
-    NSMutableDictionary *env = [NSMutableDictionary dictionaryWithDictionary:[[NSProcessInfo processInfo] environment]];
-    env[@"DSH_NO_BROWSER"] = @"1";
-    task.environment = env;
     @try {
         [task launch];
-        logMsg(@"server task launched (DSH_NO_BROWSER=1)");
+        logMsg(@"server task launched (headless)");
     } @catch (NSException *e) {
         logMsg([NSString stringWithFormat:@"start failed: %@", e]);
     }
